@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaunchCheck — Pixel, UTM, Consent Mode v2 &amp; SEO Preflight Chrome Extension</title>
+    <meta
+      name="description"
+      content="Audit GA4, Meta, TikTok & LinkedIn pixels, Consent Mode v2, UTM hygiene, PII leaks, and SEO in 1 click before spending ad budget."
+    />
+    <style>
+      :root {
+        --bg: #020617;
+        --card: #0f172a;
+        --border: #1e293b;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #4f46e5;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 36px 20px 64px; }
+      nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 48px; }
+      .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+      .nav-links a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 14px; }
+      .nav-links a:hover { color: #fff; }
+      .hero { text-align: center; padding: 24px 0 40px; }
+      .pill {
+        display: inline-block;
+        background: rgba(79, 70, 229, 0.18);
+        color: #c7d2fe;
+        border: 1px solid rgba(99, 102, 241, 0.4);
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.12; margin: 0 0 16px; }
+      .sub { color: var(--muted); max-width: 640px; margin: 0 auto 28px; font-size: 17px; }
+      .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .btn {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+      }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-secondary { background: var(--card); color: #e2e8f0; border: 1px solid var(--border); }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 40px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+      .card h3 { margin: 0 0 8px; font-size: 16px; }
+      .card p { margin: 0; color: var(--muted); font-size: 14px; }
+      .pricing { margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+      .price-num { font-size: 32px; font-weight: 800; margin: 8px 0 12px; }
+      ul { padding-left: 18px; color: #cbd5e1; font-size: 14px; }
+      li { margin-bottom: 6px; }
+      footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px; }
+      footer a { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <div class="brand">LaunchCheck</div>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="./privacy.html">Privacy Policy</a>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <span class="pill">Chrome Side Panel Extension • Zero-Server Privacy</span>
+        <h1>Catch Broken Pixels, UTMs &amp; Consent Bugs Before Spending Ad Budget</h1>
+        <p class="sub">
+          LaunchCheck inspects GA4, GTM, Meta, TikTok, Consent Mode v2, URL PII leaks, and SEO tags in one click — and exports white-label client PDFs.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#pricing">Get LaunchCheck Pro</a>
+          <a class="btn btn-secondary" href="./privacy.html">100% Local Audit Policy</a>
+        </div>
+      </section>
+
+      <section id="features" class="grid">
+        <div class="card">
+          <h3>Multi-Platform Pixel Audit</h3>
+          <p>Detects GA4, GTM, Google Ads, Meta Pixel, TikTok, LinkedIn, Clarity, Hotjar, PostHog, and Plausible — plus whether network beacons fired.</p>
+        </div>
+        <div class="card">
+          <h3>Google Consent Mode v2</h3>
+          <p>Inspects <code>dataLayer</code> consent default signals (<code>ad_storage</code>, <code>analytics_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code>) and CMP vendor.</p>
+        </div>
+        <div class="card">
+          <h3>UTM Hygiene &amp; PII Guard</h3>
+          <p>Flags uppercase UTMs, spaces, broken <code>#anchor?utm_</code> ordering, and accidental email/phone PII leaks in query parameters.</p>
+        </div>
+        <div class="card">
+          <h3>SEO &amp; Link Preflight</h3>
+          <p>Catches forgotten <code>noindex</code> directives, missing canonicals, Open Graph cards, staging URLs, and insecure HTTP links.</p>
+        </div>
+      </section>
+
+      <section id="pricing" class="pricing">
+        <div class="card">
+          <h3>Free Forever</h3>
+          <div class="price-num">$0</div>
+          <ul>
+            <li>Full live Audit Side Panel (Pixels, Consent Mode v2, UTM, PII, SEO)</li>
+            <li>Social share card preview</li>
+            <li>Clean UTM Link Builder (up to 2 saved presets)</li>
+            <li>Copy Markdown summary</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color: #4f46e5;">
+          <h3>LaunchCheck Pro</h3>
+          <div class="price-num">$9/mo <span style="font-size:14px;color:#94a3b8;font-weight:500;">or $29 lifetime</span></div>
+          <ul>
+            <li>White-label PDF &amp; standalone HTML client reports</li>
+            <li>Custom agency name, brand color &amp; footer</li>
+            <li>Unlimited saved UTM presets &amp; 100-item history</li>
+            <li>Full Page Link Scanner table + CSV export</li>
+          </ul>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <a class="btn btn-primary" href="https://buy.polar.sh/polar_cl_dXe1GrlEdgyuA9gwjYNSmGDRUeBuFrr3qTGO53EW1o4" target="_blank" rel="noopener">Get Pro ($9/mo)</a>
+            <a class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_FKw1MXbFz2VEpoTz0GkJFyyc6XBJS1d1VOcC32ieQSX" target="_blank" rel="noopener">Lifetime ($29)</a>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>© LaunchCheck</span>
+        <div>
+          <a href="mailto:vicolcristi+launchcheck@gmail.com" style="margin-right:16px;">Support</a>
+          <a href="./privacy.html">Privacy Policy</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
