@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free Clean UTM Link Builder &amp; URL Hygiene / PII Leak Checker</title>
+    <meta
+      name="description"
+      content="Build lowercase, slugified UTM tracking links with GA4-safe presets and audit existing campaign URLs for uppercase splits, broken #anchors, and email/phone PII leaks."
+    />
+    <meta property="og:title" content="Free Clean UTM Link Builder & URL PII Leak Checker" />
+    <meta property="og:description" content="Generate clean lowercase UTM links and audit existing URLs for GA4 hygiene issues and accidental PII leaks." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://blue1605.github.io/launchcheck-site/utm-builder.html" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Free Clean UTM Link Builder & URL Hygiene Checker",
+        "url": "https://blue1605.github.io/launchcheck-site/utm-builder.html",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+    <style>
+      :root {
+        --bg: #020617;
+        --card: #0f172a;
+        --border: #1e293b;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #4f46e5;
+        --emerald: #059669;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+      nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 12px; }
+      .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+      .nav-links { display: flex; flex-wrap: wrap; gap: 18px; }
+      .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; }
+      .nav-links a:hover, .nav-links a.active { color: #fff; }
+      .hero { margin-bottom: 28px; }
+      .pill {
+        display: inline-block;
+        background: rgba(79, 70, 229, 0.2);
+        color: #c7d2fe;
+        border: 1px solid rgba(99, 102, 241, 0.45);
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 0 0 10px; }
+      .sub { color: var(--muted); max-width: 720px; margin: 0; font-size: 15px; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+      .card h2 { font-size: 18px; margin: 0 0 14px; }
+      label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+      input[type="text"], input[type="url"], textarea {
+        width: 100%;
+        padding: 9px 11px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #020617;
+        color: #f8fafc;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+      @media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      .preset-btn {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #e2e8f0;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .preset-btn:hover { border-color: var(--accent); color: #fff; }
+      .output-box {
+        margin-top: 16px;
+        background: #020617;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 12px;
+        word-break: break-all;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        color: #a5b4fc;
+      }
+      .btn-sm {
+        margin-top: 10px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .finding {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 9px;
+        font-size: 13px;
+        border: 1px solid;
+      }
+      .finding.ok { background: rgba(5, 150, 105, 0.14); border-color: #10b981; color: #6ee7b7; }
+      .finding.warn { background: rgba(245, 158, 11, 0.14); border-color: #f59e0b; color: #fcd34d; }
+      .finding.crit { background: rgba(239, 68, 68, 0.14); border-color: #ef4444; color: #fca5a5; }
+      .cta-box {
+        margin-top: 24px;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.18), rgba(15, 23, 42, 0.96));
+        border: 1px solid #4f46e5;
+        border-radius: 14px;
+        padding: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+      .cta-box h3 { margin: 0 0 6px; font-size: 19px; }
+      .cta-box p { margin: 0; color: #cbd5e1; font-size: 14px; max-width: 600px; }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn { display: inline-block; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 14px; text-decoration: none; }
+      .btn-primary { background: var(--accent); color: #fff; }
+      .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+      footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px; }
+      footer a { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <a class="brand" href="./index.html">LaunchCheck</a>
+        <div class="nav-links">
+          <a href="./index.html">Extension</a>
+          <a href="./templates.html">Templates</a>
+          <a href="./rental-roi-calculator.html">Rental ROI Calc</a>
+          <a href="./budget-snowball-calculator.html">50/30/20 &amp; Debt Calc</a>
+          <a href="./utm-builder.html" class="active">UTM Builder</a>
+          <a href="./privacy.html">Privacy</a>
+        </div>
+      </nav>
+
+      <section class="hero">
+        <span class="pill">Free Performance Marketing Tool • 100% Client-Side</span>
+        <h1>Free Clean UTM Link Builder &amp; URL Hygiene / PII Leak Checker</h1>
+        <p class="sub">
+          Automatically slugify UTM tags into GA4-safe lowercase URLs — or paste any campaign URL to catch uppercase splits, broken <code>#anchor?utm_</code> ordering, and accidental email/phone PII leaks.
+        </p>
+      </section>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>1. Clean UTM Generator</h2>
+          <div class="presets">
+            <button type="button" class="preset-btn" data-src="google" data-med="cpc" data-camp="search_brand">Google Ads</button>
+            <button type="button" class="preset-btn" data-src="meta" data-med="paid_social" data-camp="spring_retargeting">Meta Ads</button>
+            <button type="button" class="preset-btn" data-src="newsletter" data-med="email" data-camp="weekly_digest">Newsletter</button>
+            <button type="button" class="preset-btn" data-src="pinterest" data-med="organic_social" data-camp="finance_pins">Pinterest</button>
+          </div>
+          <div>
+            <label for="baseUrl">Destination URL</label>
+            <input type="url" id="baseUrl" value="https://example.com/offer#pricing" />
+          </div>
+          <div class="form-grid">
+            <div>
+              <label for="utmSource">utm_source *</label>
+              <input type="text" id="utmSource" value="google" />
+            </div>
+            <div>
+              <label for="utmMedium">utm_medium *</label>
+              <input type="text" id="utmMedium" value="cpc" />
+            </div>
+            <div>
+              <label for="utmCampaign">utm_campaign *</label>
+              <input type="text" id="utmCampaign" value="Spring Launch 2026" />
+            </div>
+            <div>
+              <label for="utmContent">utm_content (optional)</label>
+              <input type="text" id="utmContent" value="hero cta" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <label for="utmTerm">utm_term (optional)</label>
+              <input type="text" id="utmTerm" placeholder="e.g. budget spreadsheet" />
+            </div>
+          </div>
+          <div class="output-box" id="builtUrl"></div>
+          <button type="button" class="btn-sm" id="copyBtn">Copy Clean UTM URL</button>
+        </div>
+
+        <div class="card">
+          <h2>2. URL Hygiene &amp; PII Leak Auditor</h2>
+          <label for="auditInput">Paste any landing URL with UTM parameters to audit</label>
+          <textarea id="auditInput" rows="3">https://example.com/#pricing?utm_source=Facebook&utm_medium=Paid Social&email=alice@example.com</textarea>
+          <div id="auditFindings"></div>
+        </div>
+      </div>
+
+      <section class="cta-box">
+        <div>
+          <h3>Want 1-Click Pixel, Consent Mode v2, UTM &amp; SEO Preflight Inside Your Browser?</h3>
+          <p>
+            Install the <strong>LaunchCheck Side Panel Extension</strong> to audit GA4, GTM, Meta Pixel, TikTok Pixel, Consent Mode v2 signals, page links, and export white-label client PDFs.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="./index.html">Explore LaunchCheck Extension</a>
+          <a class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_dXe1GrlEdgyuA9gwjYNSmGDRUeBuFrr3qTGO53EW1o4" target="_blank" rel="noopener">Get Pro ($9/mo)</a>
+          <a class="btn btn-secondary" href="https://buy.polar.sh/polar_cl_FKw1MXbFz2VEpoTz0GkJFyyc6XBJS1d1VOcC32ieQSX" target="_blank" rel="noopener">Lifetime ($29)</a>
+        </div>
+      </section>
+
+      <footer>
+        <span>© LaunchCheck • Free UTM Hygiene &amp; PII Guard Tool</span>
+        <div>
+          <a href="./index.html" style="margin-right:16px;">LaunchCheck Extension</a>
+          <a href="./templates.html" style="margin-right:16px;">Spreadsheet Templates</a>
+          <a href="./privacy.html">Privacy Policy</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const el = (id) => document.getElementById(id);
+        const slug = (v) => v.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_-]/g, "");
+
+        function build() {
+          const raw = el("baseUrl").value.trim() || "https://example.com/";
+          try {
+            const u = new URL(raw.startsWith("http") ? raw : "https://" + raw);
+            const params = [
+              ["utm_source", slug(el("utmSource").value)],
+              ["utm_medium", slug(el("utmMedium").value)],
+              ["utm_campaign", slug(el("utmCampaign").value)],
+              ["utm_content", slug(el("utmContent").value)],
+              ["utm_term", slug(el("utmTerm").value)],
+            ];
+            params.forEach(([k, val]) => {
+              if (val) u.searchParams.set(k, val);
+              else u.searchParams.delete(k);
+            });
+            el("builtUrl").textContent = u.toString();
+          } catch {
+            el("builtUrl").textContent = "Enter a valid destination URL (e.g. https://example.com/)";
+          }
+        }
+
+        function audit() {
+          const raw = el("auditInput").value.trim();
+          const box = el("auditFindings");
+          box.innerHTML = "";
+          if (!raw) return;
+
+          const issues = [];
+          const hashIdx = raw.indexOf("#");
+          const queryIdx = raw.indexOf("?");
+          if (hashIdx !== -1 && queryIdx > hashIdx) {
+            issues.push({ cls: "crit", text: "Critical: Query string appears AFTER #anchor — browsers will not send UTM parameters to GA4 or your server." });
+          }
+
+          if (/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(raw)) {
+            issues.push({ cls: "crit", text: "Critical PII Leak: Email address detected in URL! This violates Google Analytics Terms of Service." });
+          }
+          if (/(\+|%2B)?\d[\d\s\-().]{7,}\d/.test(raw.split("?")[1] || "")) {
+            issues.push({ cls: "crit", text: "Critical PII Risk: Phone-number-like digits detected in URL query parameters." });
+          }
+
+          let urlObj = null;
+          try {
+            urlObj = new URL(raw.startsWith("http") ? raw : "https://" + raw);
+          } catch {
+            issues.push({ cls: "warn", text: "URL syntax could not be parsed cleanly." });
+          }
+
+          if (urlObj) {
+            const sp = new URLSearchParams(urlObj.search);
+            const required = ["utm_source", "utm_medium", "utm_campaign"];
+            const missing = required.filter((k) => !sp.get(k));
+            if (missing.length) {
+              issues.push({ cls: "warn", text: `Missing recommended GA4 tags: ${missing.join(", ")}` });
+            }
+            for (const [k, v] of sp.entries()) {
+              if (!k.startsWith("utm_")) continue;
+              if (/[A-Z]/.test(v)) {
+                issues.push({ cls: "warn", text: `Uppercase characters in ${k}="${v}" — GA4 is case-sensitive and will split traffic across rows.` });
+              }
+              if (/\s/.test(v) || raw.includes("%20")) {
+                issues.push({ cls: "warn", text: `Spaces found in ${k} — prefer underscores (_) or hyphens (-).` });
+              }
+            }
+          }
+
+          if (!issues.length) {
+            issues.push({ cls: "ok", text: "Pass: Clean lowercase UTM structure, proper query ordering, and no PII leaks detected." });
+          }
+
+          issues.forEach((it) => {
+            const div = document.createElement("div");
+            div.className = "finding " + it.cls;
+            div.textContent = it.text;
+            box.appendChild(div);
+          });
+        }
+
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            el("utmSource").value = b.dataset.src;
+            el("utmMedium").value = b.dataset.med;
+            el("utmCampaign").value = b.dataset.camp;
+            build();
+          });
+        });
+
+        ["baseUrl", "utmSource", "utmMedium", "utmCampaign", "utmContent", "utmTerm"].forEach((id) => {
+          el(id).addEventListener("input", build);
+        });
+        el("auditInput").addEventListener("input", audit);
+        el("copyBtn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(el("builtUrl").textContent);
+            el("copyBtn").textContent = "Copied!";
+            setTimeout(() => { el("copyBtn").textContent = "Copy Clean UTM URL"; }, 1600);
+          } catch {}
+        });
+
+        build();
+        audit();
+      })();
+    </script>
+  </body>
+</html>
